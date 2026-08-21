@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { URL } from 'node:url';
 
 await mkdir(new URL('../dist/server/', import.meta.url), { recursive: true });
 await writeFile(
