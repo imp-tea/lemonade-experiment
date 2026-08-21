@@ -1,0 +1,816 @@
+Build a polished, static website for planning and analyzing a classroom lemonade taste experiment. The finished site must be deployable on **GitHub Pages**, require **no backend**, and perform all calculations and CSV processing locally in the browser.
+
+The application should be usable by students and teachers without needing to understand the implementation details.
+
+## Goal
+
+The experiment investigates how varying the proportions of lemon juice and sugar affects preference for lemonade.
+
+The traditional recipe is defined by mass fractions:
+
+* Water: 76.0%
+* Lemon juice: 13.3%
+* Granulated sugar: 10.7%
+
+The experiment uses a 5×5 factorial grid in which lemon juice and sugar are independently varied around their traditional amounts.
+
+A typical experiment uses five levels:
+
+* 70% of traditional amount
+* 85%
+* 100%
+* 115%
+* 130%
+
+Thus there are 25 formulations.
+
+Each taste tester receives one randomly assigned sample and reports:
+
+1. **Overall liking**, integer 1–5
+2. **Sweetness adjustment**, integer 1–5:
+
+   * 1 = Should be much sweeter
+   * 2 = Should be a little sweeter
+   * 3 = Just sweet enough
+   * 4 = Should be a little less sweet
+   * 5 = Should be much less sweet
+3. **Sourness adjustment**, integer 1–5:
+
+   * 1 = Should be much more sour
+   * 2 = Should be a little more sour
+   * 3 = Just sour enough
+   * 4 = Should be a little less sour
+   * 5 = Should be much less sour
+
+The site needs two primary tools:
+
+1. **Experiment Planner**
+2. **Results Analyzer**
+
+Use a simple tabbed or navigational interface between them.
+
+---
+
+# Technical requirements
+
+Build this as a static client-side application suitable for GitHub Pages.
+
+Preferred stack:
+
+* TypeScript
+* React
+* Vite
+* D3, SVG, or another suitable client-side visualization library
+
+Avoid dependencies that require a server.
+
+All uploaded experimental data must stay in the browser. Do not upload CSV data anywhere.
+
+Configure the project so it can be deployed through GitHub Pages, preferably using a GitHub Actions workflow.
+
+Include:
+
+* README.md
+* installation instructions
+* local development instructions
+* build instructions
+* GitHub Pages deployment instructions
+* reasonable automated tests for calculation functions
+* clean separation between calculation logic, CSV parsing, visualization, and UI components
+
+Make the layout responsive and usable on laptops, tablets, and phones.
+
+Use accessible labels, good contrast, keyboard-accessible controls, and semantic HTML.
+
+---
+
+# Tool 1: Experiment Planner
+
+Create an interactive form that allows the user to configure the experiment.
+
+## Inputs
+
+### Number of taste testers per formulation
+
+Default:
+
+8
+
+Must be a positive integer.
+
+### Sample volume per tester
+
+Default:
+
+2 US fluid ounces
+
+Allow the user to enter the value in either:
+
+* US fluid ounces
+* mL
+
+Internally convert to mL.
+
+Use:
+
+1 US fl oz = 29.5735 mL
+
+Display the calculated total serving volume required for each formulation.
+
+For example:
+
+8 testers × 2 fl oz = approximately 473.2 mL
+
+### Optional preparation overage
+
+Allow an optional percentage to account for liquid left in containers, spills, pouring errors, etc.
+
+Default:
+
+0%
+
+Clearly distinguish this from the conservative mass-estimation method described below.
+
+### Traditional recipe mass fractions
+
+Editable inputs with defaults:
+
+* Water: 76.0%
+* Lemon juice: 13.3%
+* Sugar: 10.7%
+
+Validate that they total approximately 100%.
+
+### Ingredient densities
+
+Editable advanced settings:
+
+* Water: 1.000 g/mL
+* Lemon juice: 1.050 g/mL
+
+Also display the original bulk density used when deriving the traditional recipe:
+
+* Dry granulated sugar: 0.845 g/mL
+
+However, **do not use the dry sugar bulk density to calculate the volume of finished lemonade.**
+
+Explain briefly that dry sugar bulk density includes air between crystals and does not represent the volume occupied after dissolution.
+
+### Experimental variation
+
+Default:
+
+±30%
+
+Default number of levels:
+
+5
+
+For ±30% with five evenly spaced levels, generate:
+
+70%, 85%, 100%, 115%, 130%
+
+Allow the range to be changed.
+
+Prefer to keep the number of levels configurable as an odd integer, with 5 as the default, provided this does not add excessive complexity.
+
+The traditional formulation should always be the center level.
+
+---
+
+# Formulation calculation
+
+The experimental lemon and sugar **mass fractions** should vary linearly around the traditional recipe.
+
+Do NOT require the water mass to remain constant.
+
+Instead, every formulation should use the same target total batch mass.
+
+For a lemon multiplier (L) and sugar multiplier (S):
+
+```text
+lemonFraction = traditionalLemonFraction * L
+
+sugarFraction = traditionalSugarFraction * S
+
+waterFraction = 1 - lemonFraction - sugarFraction
+```
+
+For example, for +30% lemon and +30% sugar:
+
+```text
+lemonFraction = 0.133 * 1.30 = 0.1729
+
+sugarFraction = 0.107 * 1.30 = 0.1391
+
+waterFraction = 1 - 0.1729 - 0.1391 = 0.6880
+```
+
+Therefore:
+
+```text
+68.80% water
+17.29% lemon juice
+13.91% sugar
+```
+
+Validate that no experimental setting results in a negative water fraction.
+
+---
+
+# Estimating target batch mass
+
+The purpose is not to predict finished lemonade density precisely. The goal is to choose a conservative total mass that should provide enough lemonade for the required servings.
+
+Use the traditional recipe as the reference formulation.
+
+Calculate the required serving volume:
+
+```text
+requiredVolume =
+    testersPerFormulation
+    * sampleVolumePerTester
+    * (1 + overageFraction)
+```
+
+For the default conservative estimate, ignore any volume contribution from dissolved sugar.
+
+Let:
+
+```text
+waterFraction = traditional water mass fraction
+lemonFraction = traditional lemon mass fraction
+rhoWater = water density
+rhoLemon = lemon juice density
+```
+
+For a total reference batch mass (M):
+
+```text
+estimatedVolume =
+    M * waterFraction / rhoWater
+    +
+    M * lemonFraction / rhoLemon
+```
+
+Therefore:
+
+```text
+M =
+    requiredVolume
+    /
+    (
+        waterFraction / rhoWater
+        +
+        lemonFraction / rhoLemon
+    )
+```
+
+Use this resulting total mass as the target total mass for **all formulations**.
+
+Clearly label this as a conservative planning estimate rather than a physical model of final solution volume.
+
+Show an explanation such as:
+
+> This calculation ignores the volume contributed by dissolved sugar. It therefore intentionally tends to prepare somewhat more lemonade than the nominal serving volume requires.
+
+---
+
+# Optional measured-density mode
+
+Provide an optional alternative calculation mode:
+
+**Use measured finished-lemonade density**
+
+The user can enter a measured density in g/mL.
+
+Then:
+
+```text
+targetBatchMass =
+    requiredVolume * measuredDensity
+```
+
+This allows the class to make a small pilot batch, experimentally measure its density, and later reduce excess preparation.
+
+The default should remain the conservative estimation method.
+
+---
+
+# Planner results
+
+Generate a table containing one row for every formulation.
+
+For the default 5×5 experiment there will be 25 rows.
+
+Include columns such as:
+
+* Mixture ID
+* Lemon level
+* Sugar level
+* Water %
+* Lemon %
+* Sugar %
+* Water mass (g)
+* Lemon juice mass (g)
+* Sugar mass (g)
+* Total mass (g)
+* Number of tasters
+* Approximate required serving volume
+
+Use clear mixture IDs such as:
+
+```text
+L70-S70
+L70-S85
+L70-S100
+...
+L130-S130
+```
+
+Mass calculations are:
+
+```text
+waterMass = totalBatchMass * waterFraction
+lemonMass = totalBatchMass * lemonFraction
+sugarMass = totalBatchMass * sugarFraction
+```
+
+Round displayed preparation masses sensibly, preferably to 0.1 g, while retaining full precision internally.
+
+Highlight the center/traditional formulation visually.
+
+Allow sorting if convenient, but default to a logical grid ordering.
+
+---
+
+# 5×5 matrix view
+
+In addition to the table, show a compact 5×5 formulation matrix.
+
+Use:
+
+* x-axis = lemon-juice factor
+* y-axis = sugar factor
+
+Each cell should show its mixture ID.
+
+Make it visually obvious that the center represents the traditional formulation.
+
+---
+
+# Export
+
+Allow the preparation table to be downloaded as CSV.
+
+Include all necessary formulation information so that the same CSV can later be used as a mapping file by the Results Analyzer.
+
+---
+
+# Optional blind sample codes
+
+Implement a useful blinding feature if practical.
+
+Provide a button:
+
+**Generate blind sample codes**
+
+Generate a unique random code for each formulation, preferably a 3-digit number or short alphanumeric code that does not reveal its formulation.
+
+Add the code to the preparation table.
+
+Allow export of a confidential code-key CSV such as:
+
+```csv
+sample_code,mixture_id,lemon_factor,sugar_factor
+472,L70-S70,0.70,0.70
+815,L70-S85,0.70,0.85
+...
+```
+
+Avoid sequential codes that make the formulations obvious.
+
+Do not make this feature essential for the rest of the application.
+
+---
+
+# Tool 2: Results Analyzer
+
+Allow the user to upload experimental tasting data from CSV.
+
+All parsing and analysis must happen locally.
+
+## Expected data
+
+Support a straightforward format such as:
+
+```csv
+sample_code,liking,sweetness,sourness
+472,4,3,2
+472,5,3,3
+815,3,4,2
+...
+```
+
+Also support direct mixture IDs if desired:
+
+```csv
+mixture_id,liking,sweetness,sourness
+L70-S70,4,3,2
+```
+
+If blind codes are used, allow the user to provide the planner/export CSV containing the code-to-formulation mapping.
+
+If the planner and analyzer are used during the same browser session, it is acceptable to retain the current experiment configuration in localStorage, but the analyzer must not depend exclusively on localStorage.
+
+A user should be able to reload the site later and analyze data using exported CSV files.
+
+---
+
+# CSV validation
+
+Validate uploaded data carefully.
+
+Ratings must be integers from 1 through 5.
+
+Detect and clearly report:
+
+* missing columns
+* unrecognized mixture IDs
+* unknown blind codes
+* nonnumeric ratings
+* ratings outside 1–5
+* missing values
+* malformed rows
+
+Do not silently discard invalid data.
+
+Give the user a useful error report showing which rows need attention.
+
+---
+
+# Do not automatically remove outliers
+
+Do not automatically discard ratings of 1 or 5.
+
+These are legitimate responses on the experimental scale.
+
+If exclusion functionality is provided, it must be manual and transparent.
+
+Prefer simply using all valid observations.
+
+Display the number of observations contributing to every formulation.
+
+---
+
+# Aggregate calculations
+
+For each formulation calculate:
+
+* number of ratings
+* mean liking score
+* mean sweetness-adjustment score
+* mean sourness-adjustment score
+
+Optionally also calculate:
+
+* median liking
+* standard deviation
+* standard error
+
+Keep these secondary statistics available in a tooltip or details table rather than cluttering the primary visualization.
+
+---
+
+# Heatmap
+
+Build a 5×5 heatmap corresponding to the experimental formulation matrix.
+
+The axes represent the manipulated ingredient levels:
+
+* x-axis = lemon juice relative to traditional recipe
+* y-axis = sugar relative to traditional recipe
+
+Label them clearly, for example:
+
+**Lemon juice (% of traditional)**
+
+and
+
+**Sugar (% of traditional)**
+
+Do not label the experimental axes simply "sourness" and "sweetness," because those are sensory responses rather than controlled variables.
+
+Each heatmap cell represents one formulation.
+
+Use the cell color to show:
+
+**mean overall liking score**
+
+Use one fixed color scale spanning 1–5 across the entire plot so that colors are directly comparable.
+
+Include a legend.
+
+Display the numerical mean liking value in the cell or tooltip.
+
+Also display the sample count (n).
+
+---
+
+# Preference vector field
+
+Overlay one vector arrow on every heatmap cell.
+
+The arrow should represent the average sensory adjustment requested by the tasters.
+
+Define:
+
+```text
+dx = 3 - meanSournessRating
+dy = 3 - meanSweetnessRating
+```
+
+Interpretation:
+
+For sourness:
+
+* mean = 1 → strong arrow right → testers want more sourness / more lemon
+* mean = 2 → shorter arrow right
+* mean = 3 → no horizontal component
+* mean = 4 → shorter arrow left
+* mean = 5 → strong arrow left → testers want less sourness / less lemon
+
+For sweetness:
+
+* mean = 1 → strong arrow upward → testers want more sweetness / more sugar
+* mean = 2 → shorter arrow upward
+* mean = 3 → no vertical component
+* mean = 4 → shorter arrow downward
+* mean = 5 → strong arrow downward → testers want less sweetness / less sugar
+
+Therefore a formulation whose mean ratings are:
+
+```text
+sweetness = 5
+sourness = 5
+```
+
+produces a long arrow pointing down and left.
+
+A formulation with:
+
+```text
+sweetness = 3
+sourness = 3
+```
+
+should show a centered dot or other zero-vector indicator.
+
+Scale arrows consistently across all cells.
+
+The maximum vector components are ±2.
+
+The maximum possible vector magnitude is:
+
+```text
+sqrt(2^2 + 2^2)
+```
+
+Do not scale each cell independently.
+
+---
+
+# Heatmap interaction
+
+On hover, tap, or click, show details for the cell:
+
+* mixture ID
+* blind code if available
+* water %
+* lemon %
+* sugar %
+* lemon factor
+* sugar factor
+* number of tasters
+* mean liking
+* mean sweetness rating
+* mean sourness rating
+* optional standard deviation / standard error
+
+Provide a clear explanation of what the arrows mean.
+
+Make the visualization understandable without reading the source code.
+
+---
+
+# Summary table
+
+Below the visualization, provide an analysis table with one row per formulation containing the aggregate values.
+
+Allow this table to be exported as CSV.
+
+---
+
+# Missing or unequal observations
+
+The analyzer must work even if some formulations receive fewer ratings than others.
+
+Display the actual (n) for each cell.
+
+If a cell has no valid ratings, show it as missing rather than treating it as zero.
+
+Do not interpolate missing cells automatically.
+
+---
+
+# Optional response-surface analysis
+
+If it can be implemented cleanly without compromising the core features, add an optional section that fits a simple second-order response surface to overall liking.
+
+Use lemon factor (L) and sugar factor (S) to fit something of the form:
+
+```text
+liking =
+    b0
+    + b1*L
+    + b2*S
+    + b3*L*S
+    + b4*L^2
+    + b5*S^2
+```
+
+This should be clearly labeled as an exploratory model.
+
+If implemented:
+
+* show the fitted smooth surface or contour plot
+* report the approximate predicted optimum within the tested experimental range
+* do not extrapolate beyond the tested range
+* distinguish measured cell means from model predictions
+
+This feature is secondary. Complete the planner, CSV analyzer, heatmap, and vector field first.
+
+---
+
+# Educational explanation
+
+Include a concise "About this experiment" or "How the calculations work" section.
+
+Explain:
+
+* the two independent variables are lemon-juice amount and sugar amount
+* overall liking is the main preference response
+* sweetness and sourness ratings indicate the direction testers would prefer the formulation to move
+* the heatmap shows liking
+* arrows show the direction and strength of requested sensory adjustment
+* extreme 1 and 5 ratings are valid data and are not automatically considered outliers
+* the volume calculation is intentionally an approximation
+
+Keep the language appropriate for a high-school or introductory college laboratory activity.
+
+---
+
+# State persistence
+
+Save the experiment-planner inputs to localStorage so accidental reloads do not erase the setup.
+
+Provide a "Reset to defaults" button.
+
+If practical, allow the complete experiment configuration to be exported and imported as JSON.
+
+---
+
+# Important calculation tests
+
+Write unit tests for the calculation code.
+
+At minimum verify:
+
+## Center formulation
+
+With:
+
+```text
+water = 0.760
+lemon = 0.133
+sugar = 0.107
+lemon factor = 1.0
+sugar factor = 1.0
+```
+
+the resulting fractions remain:
+
+```text
+water = 0.760
+lemon = 0.133
+sugar = 0.107
+```
+
+## High-high formulation
+
+With both factors at 1.30:
+
+```text
+lemon = 0.1729
+sugar = 0.1391
+water = 0.6880
+```
+
+within floating-point tolerance.
+
+## Low-low formulation
+
+With both factors at 0.70:
+
+```text
+lemon = 0.0931
+sugar = 0.0749
+water = 0.8320
+```
+
+within floating-point tolerance.
+
+## Factor generation
+
+For:
+
+```text
+range = ±30%
+levels = 5
+```
+
+generate:
+
+```text
+0.70
+0.85
+1.00
+1.15
+1.30
+```
+
+## Vector calculations
+
+Check:
+
+```text
+sweetness=3, sourness=3
+=> dx=0, dy=0
+```
+
+```text
+sweetness=5, sourness=5
+=> dx=-2, dy=-2
+```
+
+```text
+sweetness=1, sourness=1
+=> dx=2, dy=2
+```
+
+---
+
+# UX priorities
+
+Optimize for these workflows:
+
+### Before the experiment
+
+1. Enter tester count.
+2. Enter serving size.
+3. Confirm recipe ratios and variation range.
+4. Generate the 25-formulation preparation table.
+5. Export or print the preparation sheet.
+6. Optionally generate blind sample codes.
+
+### After the experiment
+
+1. Upload the taste-test CSV.
+2. Upload or select the formulation/code mapping.
+3. Validate the data.
+4. Display the liking heatmap and preference-vector field.
+5. Inspect individual cells.
+6. Export aggregate results.
+
+The interface should make both workflows obvious.
+
+---
+
+# Deliverables
+
+Complete the implementation rather than only scaffolding it.
+
+Before considering the task finished:
+
+1. Run the test suite.
+2. Run the production build.
+3. Fix any TypeScript, lint, build, or test failures.
+4. Verify GitHub Pages routing and asset paths work correctly.
+5. Verify CSV import/export works using sample data.
+6. Verify the vector directions visually match the definitions above.
+7. Include a small example dataset so the visualization can be demonstrated immediately.
+8. Document any assumptions in the README.
+
+Favor clear, maintainable code over unnecessary abstraction.
+
+Do not add a backend, authentication, database, analytics tracking, or cloud data storage.
