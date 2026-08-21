@@ -29,16 +29,29 @@ function Arrow({ dx, dy, dark }: { dx: number; dy: number; dark: boolean }) {
   const scale = 14;
   const endX = 50 + dx * scale;
   const endY = 50 - dy * scale;
-  const angle = Math.atan2(endY - 50, endX - 50);
-  const head = 8;
-  const leftX = endX - head * Math.cos(angle - Math.PI / 6);
-  const leftY = endY - head * Math.sin(angle - Math.PI / 6);
-  const rightX = endX - head * Math.cos(angle + Math.PI / 6);
-  const rightY = endY - head * Math.sin(angle + Math.PI / 6);
+  const vectorX = endX - 50;
+  const vectorY = endY - 50;
+  const vectorLength = Math.hypot(vectorX, vectorY);
+  const unitX = vectorX / vectorLength;
+  const unitY = vectorY / vectorLength;
+
+  // The shaft stops beneath the head instead of sharing its tip. This keeps
+  // the rounded line cap from visibly protruding beyond the arrowhead.
+  const headLength = Math.min(10, Math.max(4, vectorLength * 0.35), vectorLength * 0.75);
+  const headHalfWidth = Math.max(2.5, headLength * 0.58);
+  const baseX = endX - unitX * headLength;
+  const baseY = endY - unitY * headLength;
+  const leftX = baseX - unitY * headHalfWidth;
+  const leftY = baseY + unitX * headHalfWidth;
+  const rightX = baseX + unitY * headHalfWidth;
+  const rightY = baseY - unitX * headHalfWidth;
+  const shaftTuck = Math.min(1.5, headLength * 0.3);
+  const shaftEndX = baseX + unitX * shaftTuck;
+  const shaftEndY = baseY + unitY * shaftTuck;
   return (
     <svg className="vector" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="2.4" fill={color} />
-      <line x1="50" y1="50" x2={endX} y2={endY} stroke={color} strokeWidth="4" strokeLinecap="round" />
+      <line x1="50" y1="50" x2={shaftEndX} y2={shaftEndY} stroke={color} strokeWidth="4" strokeLinecap="round" />
       <polygon points={`${endX},${endY} ${leftX},${leftY} ${rightX},${rightY}`} fill={color} />
     </svg>
   );

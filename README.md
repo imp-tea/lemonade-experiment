@@ -46,6 +46,26 @@ Or it may use blind codes:
 
 When blind codes are used after a reload or on another device, upload either the preparation CSV or confidential code-key CSV exported by the planner. The included public/sample-tasting-data.csv demonstrates the direct-ID format.
 
+## Generate realistic test data
+
+The dependency-free Python generator creates random but plausible analyzer data. By default it writes eight responses for each of the 25 standard formulations:
+
+    python scripts/generate_sample_data.py
+
+Use a seed when you want exactly repeatable output, or change the response rate to simulate unequal sample counts:
+
+    python scripts/generate_sample_data.py --seed 42 --testers 12 --response-rate 0.85 --output my-test-data.csv
+
+To generate blinded data from a preparation CSV exported by the planner:
+
+    python scripts/generate_sample_data.py --mapping lemon-lab-preparation.csv --identifier sample_code --output blind-test-data.csv
+
+Pass `--include-invalid-examples` to append two deliberately bad rows for checking the analyzer's validation report. Existing output files are protected unless `--force` is supplied. Run the script with `--help` for all settings.
+
+The generator's standard-library tests can be run with:
+
+    python -m unittest scripts/test_generate_sample_data.py
+
 ## Calculation assumptions
 
 - Recipe percentages are mass fractions and must total approximately 100% (within 0.05 percentage point).
@@ -66,3 +86,4 @@ Planner settings and blind codes are stored in localStorage for convenience. Exp
 - src/components/Analyzer.tsx — upload, validation, and summary workflow
 - src/components/Heatmap.tsx — heatmap, vectors, and cell details
 - src/test/ — calculation and CSV tests
+- scripts/generate_sample_data.py — plausible random tasting-data generator
