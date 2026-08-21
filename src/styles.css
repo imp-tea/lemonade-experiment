@@ -32,10 +32,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .tool-tabs button:hover { color: var(--ink); background: rgba(255,255,255,.55); }
 .tool-tabs .active, .tool-tabs .active:hover { color: white; background: var(--ink); }
 .kicker, .card-label { margin: 0; text-transform: uppercase; letter-spacing: .14em; font-size: 10px; font-weight: 850; color: var(--leaf); }
-.hero-grid { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(270px,.7fr); gap: 7vw; padding: clamp(3.5rem,7vw,7rem) 0; align-items: end; }
-.hero-grid h2 { margin: 12px 0 25px; max-width: 900px; font: 500 clamp(48px,7vw,94px)/.94 Georgia, serif; letter-spacing: -.057em; }
-.hero-grid h2 em { color: var(--leaf); font-weight: 400; }
-.intro { max-width: 700px; margin: 0; color: var(--muted); font-size: 17px; line-height: 1.65; }
+.hero-grid { display: grid; grid-template-columns: minmax(0,1.7fr) minmax(270px,.7fr); gap: clamp(36px,6vw,80px); padding: clamp(2.5rem,4.5vw,4.5rem) 0; align-items: center; }
+.hero-grid h2 { margin: 10px 0 18px; max-width: 760px; font: 600 clamp(32px,4vw,52px)/1.08 Georgia, serif; letter-spacing: -.035em; }
+.hero-grid h2 em { color: var(--leaf); font-weight: 500; }
+.intro { max-width: 640px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .experiment-card { padding: 29px; background: var(--ink); color: white; border-radius: 5px; box-shadow: 12px 12px 0 var(--lime); }
 .experiment-card .card-label { color: #c7d8d2; }
 .big-stat { margin-top: 23px; font: 500 80px/.9 Georgia, serif; color: var(--lime); }
@@ -255,8 +255,8 @@ footer strong { color: var(--ink); font: 600 17px Georgia, serif; }
   .brand-button small, .privacy-pill { display: none; }
   .tool-tabs { overflow-x: auto; margin-inline: -16px; padding-inline: 16px; }
   .tool-tabs button { white-space: nowrap; }
-  .hero-grid { padding: 3.2rem 0; }
-  .hero-grid h2 { font-size: 47px; }
+  .hero-grid { padding: 2.25rem 0 2.75rem; }
+  .hero-grid h2 { font-size: 34px; }
   .form-grid.four, .form-grid.three, .form-grid.two { grid-template-columns: 1fr; }
   .section-heading { flex-direction: column; }
   .section-heading > p { margin-left: 42px; }
