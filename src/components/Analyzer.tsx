@@ -99,20 +99,6 @@ export function Analyzer({ formulations }: AnalyzerProps) {
 
   return (
     <>
-      <section className="hero-grid analyzer-hero">
-        <div>
-          <p className="kicker">After the tasting</p>
-          <h2>Turn ratings into a <em>recipe direction.</em></h2>
-          <p className="intro">Upload classroom responses to compare liking across the formulation grid. Every row is processed here in your browser—nothing is uploaded.</p>
-        </div>
-        <aside className="experiment-card analyze-card">
-          <p className="card-label">Data privacy</p>
-          <div className="privacy-icon" aria-hidden="true">✓</div>
-          <p className="privacy-title">Your CSV never leaves this device.</p>
-          <p className="privacy-copy">Parsing, validation, statistics, and visualization all run locally.</p>
-        </aside>
-      </section>
-
       <section className="panel upload-panel" aria-labelledby="upload-heading">
         <div className="section-heading">
           <div><span>1</span><h3 id="upload-heading">Add tasting data</h3></div>

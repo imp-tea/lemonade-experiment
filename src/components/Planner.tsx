@@ -109,26 +109,6 @@ export function Planner({
 
   return (
     <>
-      <section className="hero-grid">
-        <div>
-          <p className="kicker">Before the tasting</p>
-          <h2>Plan every pour.<br />Change the <em>recipe</em>, carefully.</h2>
-          <p className="intro">
-            Turn a classic lemonade recipe into a controlled factorial experiment.
-            Set serving needs, generate every formulation, and prepare a classroom-ready mixing sheet.
-          </p>
-        </div>
-        <aside className="experiment-card" aria-label="Experiment summary">
-          <p className="card-label">Experiment at a glance</p>
-          <div className="big-stat">{config.levels ** 2}</div>
-          <p className="stat-caption">unique formulations</p>
-          <div className="stat-row">
-            <span><b>{config.levels} × {config.levels}</b>lemon &amp; sugar levels</span>
-            <span><b>{config.testersPerFormulation * config.levels ** 2}</b>total tastings</span>
-          </div>
-        </aside>
-      </section>
-
       {errors.length > 0 && (
         <div className="alert error" role="alert">
           <strong>Check the experiment setup</strong>
